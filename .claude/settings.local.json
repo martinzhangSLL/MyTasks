@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m mypy . --ignore-missing-imports)",
+      "Bash(python -m bandit -r .)",
+      "Bash(python -m pytest tests/ -v)"
+    ]
+  }
+}

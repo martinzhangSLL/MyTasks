@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自律小管家 - 儿童自律行为管理系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #5BB5A5;
+            --color-primary-light: #8FD4C7;
+            --color-primary-dark: #3D9A8B;
+            --color-bg: #FBF8F3;
+            --color-card: #FFFFFF;
+            --color-text: #4A4A4A;
+            --color-text-light: #8A8A8A;
+            --color-reward: #FFB74D;
+            --color-penalty: #B39DDB;
+            --color-success: #81C784;
+            --color-warning: #FFD54F;
+            --color-coin: #FFD700;
+            --color-border: #E8E8E8;
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', 'Noto Sans SC', -apple-system, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ========== 通用组件 ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:active {
+            background: var(--color-primary-dark);
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .input {
+            width: 100%;
+            height: 48px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--color-border);
+            padding: 0 16px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .page {
+            min-height: 100vh;
+            padding: 20px;
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ========== 页面1：登录页 ========== */
+        .login-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #FBF8F3 0%, #F0EDE8 100%);
+        }
+
+        .login-logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 32px rgba(91, 181, 165, 0.3);
+        }
+
+        .login-logo svg {
+            width: 50px;
+            height: 50px;
+            fill: white;
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            font-size: 14px;
+            color: var(--color-text-light);
+            margin-bottom: 40px;
+        }
+
+        .login-form {
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .login-form .input {
+            margin-bottom: 16px;
+        }
+
+        .login-form .btn {
+            margin-top: 8px;
+        }
+
+        .login-footer {
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--color-text-light);
+        }
+
+        .login-footer a {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* ========== 页面2：孩子选择页 ========== */
+        .select-page {
+            padding-top: 60px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            margin-bottom: 32px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .header-icon:hover {
+            background: var(--color-primary-light);
+        }
+
+        .header-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--color-text);
+        }
+
+        .child-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            max-width: 400px;
+            margin: 0 auto 32px;
+        }
+
+        .child-card {
+            background: var(--color-card);
+            border-radius: var(--radius-lg);
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .child-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .child-card.selected {
+            border-color: var(--color-primary);
+            background: linear-gradient(135deg, rgba(91, 181, 165, 0.08) 0%, rgba(143, 212, 199, 0.08) 100%);
+        }
+
+        .child-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .child-avatar.boy {
+            background: linear-gradient(135deg, #81D4FA 0%, #4FC3F7 100%);
+        }
+
+        .child-avatar.girl {
+            background: linear-gradient(135deg, #F8BBD9 0%, #F48FB1 100%);
+        }
+
+        .child-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .child-add {
+            border: 2px dashed var(--color-border);
+            background: transparent;
+        }
+
+        .child-add .child-avatar {
+            background: var(--color-bg);
+            border: 2px dashed var(--color-border);
+        }
+
+        .child-add .child-name {
+            color: var(--color-text-light);
+        }
+
+        .child-status {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .child-status.done {
+            color: var(--color-success);
+        }
+
+        .child-status.pending {
+            color: var(--color-warning);
+        }
+
+        /* ========== 页面3：首页/仪表盘 ========== */
+        .dashboard-page {
+            padding-top: 60px;
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .user-avatar-small {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #81D4FA 0%, #4FC3F7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-icon:hover {
+            background: var(--color-primary-light);
+        }
+
+        .nav-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--color-text);
+        }
+
+        .progress-card {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(91, 181, 165, 0.3);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-title {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-count {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-tip {
+            font-size: 13px;
+            opacity: 0.85;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--color-text-light);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-value.reward {
+            color: var(--color-reward);
+        }
+
+        .stat-value.penalty {
+            color: var(--color-penalty);
+        }
+
+        .stat-change {
+            font-size: 12px;
+            color: var(--color-text-light);
+        }
+
+        .stat-change.up {
+            color: var(--color-success);
+        }
+
+        .stat-change.down {
+            color: var(--color-penalty);
+        }
+
+        .coin-card {
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .coin-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .coin-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--color-coin) 0%, #FFA000 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+        }
+
+        .coin-label {
+            font-size: 14px;
+            color: var(--color-text-light);
+        }
+
+        .coin-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #F57C00;
+        }
+
+        .coin-link {
+            color: var(--color-primary);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .coin-link:hover {
+            text-decoration: underline;
+        }
+
+        .task-preview {
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .task-preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .task-preview-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-preview-title::before {
+            content: '📋';
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--color-border);
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .task-checkbox.checked {
+            background: var(--color-success);
+            border-color: var(--color-success);
+        }
+
+        .task-checkbox svg {
+            width: 14px;
+            height: 14px;
+            fill: white;
+            display: none;
+        }
+
+        .task-checkbox.checked svg {
+            display: block;
+        }
+
+        .task-name {
+            flex: 1;
+            font-size: 15px;
+        }
+
+        .task-score {
+            font-size: 13px;
+            color: var(--color-reward);
+            font-weight: 600;
+        }
+
+        .task-more {
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .task-more a {
+            color: var(--color-primary);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* ========== 页面4：每日任务页 ========== */
+        .tasks-page {
+            padding-top: 60px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .date-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-card);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .date-btn:hover {
+            background: var(--color-primary-light);
+        }
+
+        .date-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--color-text);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-light);
+            text-align: center;
+            margin: 20px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before,
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--color-border);
+        }
+
+        .task-card {
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .task-card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .task-card-checkbox {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--color-border);
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .task-card-checkbox.checked {
+            background: var(--color-success);
+            border-color: var(--color-success);
+        }
+
+        .task-card-checkbox.checked svg {
+            display: block;
+        }
+
+        .task-card-checkbox svg {
+            width: 16px;
+            height: 16px;
+            fill: white;
+            display: none;
+        }
+
+        .task-card-name {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .task-card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--color-text-light);
+            margin-bottom: 12px;
+        }
+
+        .task-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .score-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-input {
+            width: 60px;
+            height: 36px;
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .score-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .score-unit {
+            font-size: 13px;
+            color: var(--color-text-light);
+        }
+
+        .task-card-status {
+            font-size: 13px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+        }
+
+        .task-card-status.pending {
+            background: rgba(255, 213, 79, 0.2);
+            color: #F57C00;
+        }
+
+        .task-card-status.done {
+            background: rgba(129, 199, 132, 0.2);
+            color: var(--color-success);
+        }
+
+        .optional-form {
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px dashed var(--color-border);
+        }
+
+        .optional-form-row {
+            margin-bottom: 12px;
+        }
+
+        .optional-form-label {
+            font-size: 13px;
+            color: var(--color-text-light);
+            margin-bottom: 4px;
+        }
+
+        .optional-form-input {
+            width: 100%;
+            height: 40px;
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            padding: 0 12px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .optional-form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .optional-form-row-inline {
+            display: flex;
+            gap: 12px;
+        }
+
+        .optional-form-row-inline > * {
+            flex: 1;
+        }
+
+        select.optional-form-input {
+            cursor: pointer;
+            appearance: none;
+            background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238A8A8A' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat right 12px center;
+        }
+
+        .add-optional-btn {
+            width: 100%;
+            padding: 14px;
+            background: transparent;
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            color: var(--color-text-light);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-optional-btn:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            background: rgba(91, 181, 165, 0.05);
+        }
+
+        .daily-summary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            color: white;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .daily-summary-title {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .daily-summary-values {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .daily-summary-coin {
+            color: var(--color-coin);
+        }
+
+        /* ========== 页面5：任务模板设置页 ========== */
+        .template-page {
+            padding-top: 60px;
+        }
+
+        .template-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .template-count {
+            font-size: 14px;
+            color: var(--color-text-light);
+            margin-bottom: 16px;
+        }
+
+        .template-item {
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .template-drag {
+            cursor: grab;
+            color: var(--color-text-light);
+            font-size: 18px;
+            padding: 4px;
+        }
+
+        .template-content {
+            flex: 1;
+        }
+
+        .template-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .template-fields {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .template-field {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .template-field-label {
+            font-size: 12px;
+            color: var(--color-text-light);
+            margin-bottom: 4px;
+        }
+
+        .template-field-select {
+            width: 100%;
+            height: 36px;
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            padding: 0 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238A8A8A' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+        }
+
+        .template-field-select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .template-delete {
+            color: #FF8A80;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .template-delete:hover {
+            background: rgba(255, 138, 128, 0.1);
+        }
+
+        .template-tip {
+            background: rgba(91, 181, 165, 0.08);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--color-text-light);
+        }
+
+        .template-tip-title {
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+
+        .template-tip ul {
+            margin-left: 16px;
+        }
+
+        .template-tip li {
+            margin-bottom: 4px;
+        }
+
+        /* ========== 页面6：周统计页 ========== */
+        .weekly-page {
+            padding-top: 60px;
+        }
+
+        .week-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .week-nav-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-card);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .week-nav-btn:hover {
+            background: var(--color-primary-light);
+        }
+
+        .week-nav-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--color-text);
+        }
+
+        .week-range {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .week-overview {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(91, 181, 165, 0.3);
+        }
+
+        .week-overview-title {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 16px;
+        }
+
+        .week-overview-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .week-stat {
+            text-align: center;
+        }
+
+        .week-stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .week-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .week-stat-value.reward {
+            color: var(--color-reward);
+        }
+
+        .week-stat-value.penalty {
+            color: var(--color-penalty);
+        }
+
+        .week-coin {
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .week-coin-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .week-coin-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--color-coin);
+        }
+
+        .day-item {
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .day-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .day-item-date {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .day-item-stats {
+            font-size: 13px;
+            color: var(--color-text-light);
+        }
+
+        .day-item-progress {
+            height: 8px;
+            background: var(--color-bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .day-item-progress-fill {
+            height: 100%;
+            background: var(--color-primary);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .day-item-progress-fill.low {
+            background: var(--color-warning);
+        }
+
+        .day-item-progress-fill.high {
+            background: var(--color-success);
+        }
+
+        /* ========== 页面7：历史统计页 ========== */
+        .history-page {
+            padding-top: 60px;
+        }
+
+        .history-overview {
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .history-overview-title {
+            font-size: 14px;
+            color: var(--color-text-light);
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .history-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .history-stat {
+            text-align: center;
+        }
+
+        .history-stat-label {
+            font-size: 13px;
+            color: var(--color-text-light);
+            margin-bottom: 4px;
+        }
+
+        .history-stat-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .history-stat-value.reward {
+            color: var(--color-reward);
+        }
+
+        .history-stat-value.penalty {
+            color: var(--color-penalty);
+        }
+
+        .history-divider {
+            height: 1px;
+            background: rgba(255, 215, 0, 0.3);
+            margin: 16px 0;
+        }
+
+        .history-coin-total {
+            text-align: center;
+        }
+
+        .history-coin-label {
+            font-size: 13px;
+            color: var(--color-text-light);
+            margin-bottom: 4px;
+        }
+
+        .history-coin-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #F57C00;
+        }
+
+        .chart-placeholder {
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 120px;
+            padding: 0 8px;
+        }
+
+        .bar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .bar {
+            width: 24px;
+            background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            border-radius: 4px 4px 0 0;
+            margin-bottom: 8px;
+            transition: height 0.3s ease;
+        }
+
+        .bar-label {
+            font-size: 11px;
+            color: var(--color-text-light);
+        }
+
+        .rank-list {
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .rank-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rank-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .rank-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .rank-position {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 12px;
+        }
+
+        .rank-position.gold {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA000 100%);
+            color: white;
+        }
+
+        .rank-position.silver {
+            background: linear-gradient(135deg, #C0C0C0 0%, #9E9E9E 100%);
+            color: white;
+        }
+
+        .rank-position.bronze {
+            background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+            color: white;
+        }
+
+        .rank-name {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .rank-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--color-bg);
+            border-radius: 4px;
+            margin: 0 12px;
+            overflow: hidden;
+        }
+
+        .rank-bar-fill {
+            height: 100%;
+            background: var(--color-primary);
+            border-radius: 4px;
+        }
+
+        .rank-percent {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .rank-warning {
+            color: var(--color-warning);
+        }
+
+        /* ========== 底部导航 ========== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--color-card);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 4px 16px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background: var(--color-bg);
+        }
+
+        .nav-item.active {
+            color: var(--color-primary);
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* ========== 页面导航（演示用） ========== */
+        .page-nav {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: var(--color-card);
+            border-radius: var(--radius-md);
+            padding: 8px;
+            box-shadow: var(--shadow-md);
+            z-index: 1000;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .page-nav-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-text-light);
+            padding: 4px 8px;
+            margin-bottom: 4px;
+        }
+
+        .page-nav-btn {
+            display: block;
+            width: 100%;
+            padding: 6px 10px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .page-nav-btn:hover {
+            background: var(--color-bg);
+        }
+
+        .page-nav-btn.active {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        @media (min-width: 768px) {
+            .page-nav {
+                top: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 页面导航（演示用） -->
+    <nav class="page-nav">
+        <div class="page-nav-title">页面导航</div>
+        <button class="page-nav-btn active" onclick="showPage('login')">1. 登录页</button>
+        <button class="page-nav-btn" onclick="showPage('select')">2. 孩子选择</button>
+        <button class="page-nav-btn" onclick="showPage('dashboard')">3. 首页</button>
+        <button class="page-nav-btn" onclick="showPage('tasks')">4. 每日任务</button>
+        <button class="page-nav-btn" onclick="showPage('template')">5. 模板设置</button>
+        <button class="page-nav-btn" onclick="showPage('weekly')">6. 周统计</button>
+        <button class="page-nav-btn" onclick="showPage('history')">7. 历史统计</button>
+    </nav>
+
+    <!-- ========== 页面1：登录页 ========== -->
+    <div id="login" class="page login-page active">
+        <div class="login-logo">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        </div>
+        <h1 class="login-title">自律小管家</h1>
+        <p class="login-subtitle">帮助孩子养成好习惯</p>
+
+        <form class="login-form" onsubmit="return false;">
+            <input type="text" class="input" placeholder="用户名 / 手机号" value="家长用户">
+            <input type="password" class="input" placeholder="密码" value="123456">
+            <button class="btn btn-primary btn-block" onclick="showPage('select')">登 录</button>
+        </form>
+
+        <p class="login-footer">还没有账号？<a href="#">立即注册</a></p>
+    </div>
+
+    <!-- ========== 页面2：孩子选择页 ========== -->
+    <div id="select" class="page select-page">
+        <div class="header">
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            </div>
+            <span class="header-title">选择孩子</span>
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            </div>
+        </div>
+
+        <div class="child-grid">
+            <div class="child-card selected" onclick="selectChild(this)">
+                <div class="child-avatar boy">👦</div>
+                <div class="child-name">小明</div>
+                <div class="child-status done">今日已完成</div>
+            </div>
+            <div class="child-card" onclick="selectChild(this)">
+                <div class="child-avatar girl">👧</div>
+                <div class="child-name">小红</div>
+                <div class="child-status pending">待完成任务</div>
+            </div>
+            <div class="child-card child-add" onclick="selectChild(this)">
+                <div class="child-avatar">+</div>
+                <div class="child-name">添加孩子</div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" style="max-width: 400px; margin: 0 auto; display: block;" onclick="showPage('dashboard')">开始使用</button>
+    </div>
+
+    <!-- ========== 页面3：首页/仪表盘 ========== -->
+    <div id="dashboard" class="page dashboard-page">
+        <div class="top-nav">
+            <div class="user-info" onclick="showPage('select')">
+                <div class="user-avatar-small">👦</div>
+                <span class="user-name">小明 ▼</span>
+            </div>
+            <div class="nav-icons">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                </div>
+                <div class="nav-icon" onclick="showPage('template')">
+                    <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-card">
+            <div class="progress-header">
+                <span class="progress-title">今日任务完成进度</span>
+                <span class="progress-count">3/5</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 60%;"></div>
+            </div>
+            <div class="progress-tip">继续加油！再完成2个任务即可获得全部奖励</div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">📈 本周奖励分</div>
+                <div class="stat-value reward">+85</div>
+                <div class="stat-change up">↑ 比上周多 15分</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📉 本周扣分</div>
+                <div class="stat-value penalty">-12</div>
+                <div class="stat-change down">↓ 比上周少 3分</div>
+            </div>
+        </div>
+
+        <div class="coin-card">
+            <div class="coin-info">
+                <div class="coin-icon">💰</div>
+                <div>
+                    <div class="coin-label">消费币余额</div>
+                    <div class="coin-value">¥ 168.00</div>
+                </div>
+            </div>
+            <a class="coin-link" onclick="showPage('history')">查看明细 →</a>
+        </div>
+
+        <div class="task-preview">
+            <div class="task-preview-header">
+                <span class="task-preview-title">今日任务</span>
+            </div>
+            <div class="task-item">
+                <div class="task-checkbox" onclick="toggleTask(this)">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </div>
+                <span class="task-name">早起整理床铺</span>
+                <span class="task-score">+5分</span>
+            </div>
+            <div class="task-item">
+                <div class="task-checkbox checked" onclick="toggleTask(this)">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </div>
+                <span class="task-name">按时完成作业</span>
+                <span class="task-score">+10分</span>
+            </div>
+            <div class="task-item">
+                <div class="task-checkbox" onclick="toggleTask(this)">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </div>
+                <span class="task-name">帮忙洗碗</span>
+                <span class="task-score">+5分</span>
+            </div>
+            <div class="task-more">
+                <a onclick="showPage('tasks')">查看全部任务 →</a>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="showPage('dashboard')">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>首页</span>
+            </div>
+            <div class="nav-item" onclick="showPage('tasks')">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span>任务</span>
+            </div>
+            <div class="nav-item" onclick="showPage('weekly')">
+                <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>
+                <span>统计</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ========== 页面4：每日任务页 ========== -->
+    <div id="tasks" class="page tasks-page">
+        <div class="page-header">
+            <div class="date-nav">
+                <button class="date-btn">
+                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                </button>
+                <span class="page-title">2026年3月25日 周三</span>
+                <button class="date-btn">
+                    <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                </button>
+            </div>
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>
+            </div>
+        </div>
+
+        <div class="section-title">每日必须任务</div>
+
+        <div class="task-card">
+            <div class="task-card-header">
+                <div class="task-card-checkbox" onclick="toggleTaskCard(this)">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </div>
+                <span class="task-card-name">早起整理床铺</span>
+            </div>
+            <div class="task-card-meta">
+                <span>奖励分 · 每分 ¥1.00</span>
+            </div>
+            <div class="task-card-actions">
+                <div class="score-input-group">
+                    <input type="number" class="score-input" placeholder="分值" value="5">
+                    <span class="score-unit">分 → ¥5.00</span>
+                </div>
+                <span class="task-card-status pending">未完成</span>
+            </div>
+        </div>
+
+        <div class="task-card">
+            <div class="task-card-header">
+                <div class="task-card-checkbox checked" onclick="toggleTaskCard(this)">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </div>
+                <span class="task-card-name">按时完成作业</span>
+            </div>
+            <div class="task-card-meta">
+                <span>奖励分 · 每分 ¥1.00</span>
+            </div>
+            <div class="task-card-actions">
+                <div class="score-input-group">
+                    <input type="number" class="score-input" value="10" readonly>
+                    <span class="score-unit">分 → ¥10.00</span>
+                </div>
+                <span class="task-card-status done">已完成 ✓</span>
+            </div>
+        </div>
+
+        <div class="task-card">
+            <div class="task-card-header">
+                <div class="task-card-checkbox checked" onclick="toggleTaskCard(this)">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </div>
+                <span class="task-card-name">帮忙洗碗</span>
+            </div>
+            <div class="task-card-meta">
+                <span>奖励分 · 每分 ¥1.00</span>
+            </div>
+            <div class="task-card-actions">
+                <div class="score-input-group">
+                    <input type="number" class="score-input" value="5" readonly>
+                    <span class="score-unit">分 → ¥5.00</span>
+                </div>
+                <span class="task-card-status done">已完成 ✓</span>
+            </div>
+        </div>
+
+        <div class="section-title">可选任务 (+1)</div>
+
+        <div class="optional-form">
+            <div class="optional-form-row">
+                <div class="optional-form-label">任务名称</div>
+                <input type="text" class="optional-form-input" placeholder="填写任务名称..." value="读课外书30分钟">
+            </div>
+            <div class="optional-form-row-inline">
+                <div>
+                    <div class="optional-form-label">分值类型</div>
+                    <select class="optional-form-input">
+                        <option value="reward" selected>奖励分</option>
+                        <option value="penalty">扣分</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="optional-form-label">目标分值</div>
+                    <input type="number" class="optional-form-input" value="8">
+                </div>
+            </div>
+            <button class="btn btn-primary btn-block">添加此任务</button>
+        </div>
+
+        <div class="task-card">
+            <div class="task-card-header">
+                <div class="task-card-checkbox checked" onclick="toggleTaskCard(this)">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                </div>
+                <span class="task-card-name">读课外书30分钟</span>
+            </div>
+            <div class="task-card-meta">
+                <span>奖励分 · 每分 ¥2.00</span>
+            </div>
+            <div class="task-card-actions">
+                <div class="score-input-group">
+                    <input type="number" class="score-input" value="8" readonly>
+                    <span class="score-unit">分 → ¥16.00</span>
+                </div>
+                <span class="task-card-status done">已完成 ✓</span>
+            </div>
+        </div>
+
+        <button class="add-optional-btn">
+            <span>+</span> 添加可选任务
+        </button>
+
+        <div class="daily-summary">
+            <div class="daily-summary-title">今日汇总</div>
+            <div class="daily-summary-values">
+                <span>奖励分：+18</span>
+                <span>扣分：0</span>
+                <span class="daily-summary-coin">💰 ¥18.00</span>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <nav class="bottom-nav">
+            <div class="nav-item" onclick="showPage('dashboard')">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>首页</span>
+            </div>
+            <div class="nav-item active" onclick="showPage('tasks')">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span>任务</span>
+            </div>
+            <div class="nav-item" onclick="showPage('weekly')">
+                <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>
+                <span>统计</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ========== 页面5：任务模板设置页 ========== -->
+    <div id="template" class="page template-page">
+        <div class="template-header">
+            <span class="page-title">任务模板设置</span>
+            <button class="btn btn-primary">保存</button>
+        </div>
+
+        <p class="template-count">已设置 3 个必须任务</p>
+
+        <div class="template-item">
+            <div class="template-drag">☰</div>
+            <div class="template-content">
+                <div class="template-name">早起整理床铺</div>
+                <div class="template-fields">
+                    <div class="template-field">
+                        <div class="template-field-label">分值类型</div>
+                        <select class="template-field-select">
+                            <option value="reward" selected>奖励分</option>
+                            <option value="penalty">扣分</option>
+                        </select>
+                    </div>
+                    <div class="template-field">
+                        <div class="template-field-label">每分价值</div>
+                        <select class="template-field-select">
+                            <option value="1" selected>¥1.00</option>
+                            <option value="2">¥2.00</option>
+                            <option value="5">¥5.00</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <span class="template-delete">删除</span>
+        </div>
+
+        <div class="template-item">
+            <div class="template-drag">☰</div>
+            <div class="template-content">
+                <div class="template-name">按时完成作业</div>
+                <div class="template-fields">
+                    <div class="template-field">
+                        <div class="template-field-label">分值类型</div>
+                        <select class="template-field-select">
+                            <option value="reward" selected>奖励分</option>
+                            <option value="penalty">扣分</option>
+                        </select>
+                    </div>
+                    <div class="template-field">
+                        <div class="template-field-label">每分价值</div>
+                        <select class="template-field-select">
+                            <option value="1" selected>¥1.00</option>
+                            <option value="2">¥2.00</option>
+                            <option value="5">¥5.00</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <span class="template-delete">删除</span>
+        </div>
+
+        <div class="template-item">
+            <div class="template-drag">☰</div>
+            <div class="template-content">
+                <div class="template-name">帮忙洗碗</div>
+                <div class="template-fields">
+                    <div class="template-field">
+                        <div class="template-field-label">分值类型</div>
+                        <select class="template-field-select">
+                            <option value="reward" selected>奖励分</option>
+                            <option value="penalty">扣分</option>
+                        </select>
+                    </div>
+                    <div class="template-field">
+                        <div class="template-field-label">每分价值</div>
+                        <select class="template-field-select">
+                            <option value="1" selected>¥1.00</option>
+                            <option value="2">¥2.00</option>
+                            <option value="5">¥5.00</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <span class="template-delete">删除</span>
+        </div>
+
+        <button class="add-optional-btn" style="margin-top: 16px;">
+            <span>+</span> 添加必须任务
+        </button>
+
+        <div class="template-tip">
+            <div class="template-tip-title">💡 提示</div>
+            <ul>
+                <li>必须任务每天会自动生成</li>
+                <li>可选任务可在每日任务页添加</li>
+                <li>每分价值设置后不可修改</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ========== 页面6：周统计页 ========== -->
+    <div id="weekly" class="page weekly-page">
+        <div class="week-nav">
+            <button class="week-nav-btn">
+                <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            </button>
+            <span class="week-range">2026年3月17日 - 3月23日</span>
+            <button class="week-nav-btn">
+                <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            </button>
+        </div>
+
+        <div class="week-overview">
+            <div class="week-overview-title">本周总览</div>
+            <div class="week-overview-stats">
+                <div class="week-stat">
+                    <div class="week-stat-label">📈 奖励分</div>
+                    <div class="week-stat-value reward">+85</div>
+                </div>
+                <div class="week-stat">
+                    <div class="week-stat-label">📉 扣分</div>
+                    <div class="week-stat-value penalty">-12</div>
+                </div>
+            </div>
+            <div class="week-coin">
+                <div class="week-coin-label">💰 消费币</div>
+                <div class="week-coin-value">¥ +73.00</div>
+            </div>
+        </div>
+
+        <div class="section-title">每日明细</div>
+
+        <div class="day-item">
+            <div class="day-item-header">
+                <span class="day-item-date">周一 3/17</span>
+                <span class="day-item-stats">完成 4/5  奖励+15 扣分-3  💰¥12</span>
+            </div>
+            <div class="day-item-progress">
+                <div class="day-item-progress-fill high" style="width: 80%;"></div>
+            </div>
+        </div>
+
+        <div class="day-item">
+            <div class="day-item-header">
+                <span class="day-item-date">周二 3/18</span>
+                <span class="day-item-stats">完成 5/5  奖励+20 扣分-0  💰¥20</span>
+            </div>
+            <div class="day-item-progress">
+                <div class="day-item-progress-fill high" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <div class="day-item">
+            <div class="day-item-header">
+                <span class="day-item-date">周三 3/19</span>
+                <span class="day-item-stats">完成 3/5  奖励+10 扣分-5  💰¥5</span>
+            </div>
+            <div class="day-item-progress">
+                <div class="day-item-progress-fill low" style="width: 60%;"></div>
+            </div>
+        </div>
+
+        <div class="day-item">
+            <div class="day-item-header">
+                <span class="day-item-date">周四 3/20</span>
+                <span class="day-item-stats">完成 4/5  奖励+18 扣分-2  💰¥16</span>
+            </div>
+            <div class="day-item-progress">
+                <div class="day-item-progress-fill" style="width: 80%;"></div>
+            </div>
+        </div>
+
+        <div class="day-item">
+            <div class="day-item-header">
+                <span class="day-item-date">周五 3/21</span>
+                <span class="day-item-stats">完成 5/5  奖励+22 扣分-0  💰¥22</span>
+            </div>
+            <div class="day-item-progress">
+                <div class="day-item-progress-fill high" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <button class="btn btn-outline btn-block" style="margin-top: 20px;">导出本周数据</button>
+
+        <!-- 底部导航 -->
+        <nav class="bottom-nav">
+            <div class="nav-item" onclick="showPage('dashboard')">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>首页</span>
+            </div>
+            <div class="nav-item" onclick="showPage('tasks')">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span>任务</span>
+            </div>
+            <div class="nav-item active" onclick="showPage('weekly')">
+                <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>
+                <span>统计</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ========== 页面7：历史统计页 ========== -->
+    <div id="history" class="page history-page">
+        <div class="page-header">
+            <span class="page-title">历史统计</span>
+        </div>
+
+        <div class="history-overview">
+            <div class="history-overview-title">累计数据概览</div>
+            <div class="history-stats">
+                <div class="history-stat">
+                    <div class="history-stat-label">总奖励分</div>
+                    <div class="history-stat-value reward">+1,258</div>
+                </div>
+                <div class="history-stat">
+                    <div class="history-stat-label">总扣分</div>
+                    <div class="history-stat-value penalty">-186</div>
+                </div>
+            </div>
+            <div class="history-divider"></div>
+            <div class="history-coin-total">
+                <div class="history-coin-label">💰 累计消费币余额</div>
+                <div class="history-coin-value">¥ 1,072.00</div>
+            </div>
+        </div>
+
+        <div class="chart-placeholder">
+            <div class="chart-title">📊 月度趋势</div>
+            <div class="bar-chart">
+                <div class="bar-item">
+                    <div class="bar" style="height: 60px;"></div>
+                    <span class="bar-label">1月</span>
+                </div>
+                <div class="bar-item">
+                    <div class="bar" style="height: 80px;"></div>
+                    <span class="bar-label">2月</span>
+                </div>
+                <div class="bar-item">
+                    <div class="bar" style="height: 100px;"></div>
+                    <span class="bar-label">3月</span>
+                </div>
+                <div class="bar-item">
+                    <div class="bar" style="height: 50px;"></div>
+                    <span class="bar-label">4月</span>
+                </div>
+                <div class="bar-item">
+                    <div class="bar" style="height: 70px;"></div>
+                    <span class="bar-label">5月</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="rank-list">
+            <div class="rank-title">🏆 完成率最高的任务</div>
+            <div class="rank-item">
+                <div class="rank-position gold">1</div>
+                <span class="rank-name">早起整理床铺</span>
+                <div class="rank-bar"><div class="rank-bar-fill" style="width: 98%;"></div></div>
+                <span class="rank-percent">98%</span>
+            </div>
+            <div class="rank-item">
+                <div class="rank-position silver">2</div>
+                <span class="rank-name">按时完成作业</span>
+                <div class="rank-bar"><div class="rank-bar-fill" style="width: 95%;"></div></div>
+                <span class="rank-percent">95%</span>
+            </div>
+            <div class="rank-item">
+                <div class="rank-position bronze">3</div>
+                <span class="rank-name">帮忙洗碗</span>
+                <div class="rank-bar"><div class="rank-bar-fill" style="width: 87%;"></div></div>
+                <span class="rank-percent">87%</span>
+            </div>
+        </div>
+
+        <div class="rank-list">
+            <div class="rank-title">⚠️ 需要加强的任务</div>
+            <div class="rank-item">
+                <div class="rank-position" style="background: var(--color-warning);">1</div>
+                <span class="rank-name">读课外书</span>
+                <div class="rank-bar"><div class="rank-bar-fill rank-warning" style="width: 45%;"></div></div>
+                <span class="rank-percent rank-warning">45%</span>
+            </div>
+            <div class="rank-item">
+                <div class="rank-position" style="background: var(--color-warning);">2</div>
+                <span class="rank-name">早睡早起</span>
+                <div class="rank-bar"><div class="rank-bar-fill rank-warning" style="width: 62%;"></div></div>
+                <span class="rank-percent rank-warning">62%</span>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <nav class="bottom-nav">
+            <div class="nav-item" onclick="showPage('dashboard')">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>首页</span>
+            </div>
+            <div class="nav-item" onclick="showPage('tasks')">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span>任务</span>
+            </div>
+            <div class="nav-item active" onclick="showPage('history')">
+                <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/></svg>
+                <span>统计</span>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // 页面切换
+        function showPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // 显示目标页面
+            document.getElementById(pageId).classList.add('active');
+
+            // 更新导航按钮状态
+            document.querySelectorAll('.page-nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.page-nav-btn[onclick="showPage('${pageId}')"]`).classList.add('active');
+
+            // 滚动到顶部
+            window.scrollTo(0, 0);
+        }
+
+        // 孩子选择
+        function selectChild(element) {
+            document.querySelectorAll('.child-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        // 任务复选框切换
+        function toggleTask(element) {
+            element.classList.toggle('checked');
+        }
+
+        function toggleTaskCard(element) {
+            element.classList.toggle('checked');
+            const status = element.parentElement.nextElementSibling.nextElementSibling.querySelector('.task-card-status');
+            if (element.classList.contains('checked')) {
+                status.className = 'task-card-status done';
+                status.textContent = '已完成 ✓';
+            } else {
+                status.className = 'task-card-status pending';
+                status.textContent = '未完成';
+            }
+        }
+    </script>
+</body>
+</html>
